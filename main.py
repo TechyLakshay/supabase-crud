@@ -24,46 +24,77 @@ supabase = create_client(
 class Payload(BaseModel):
     id: int
     name: str | None = None
-    
 
 
-@app.post("/test")
-def create(data: Payload):
-    response = supabase.table("test_table") \
-        .insert({
-            "id": data.id,
-            "name": data.name
-        }) \
-        .execute()
-    return {"msg": "created", "data": response.data}
+class SectionCreatePayload(BaseModel):
+    name: str
+    label: str
+    group_id: int
+    sort_order: int
+    ispaid: bool = False
+    isflaggable: bool = False
 
 
-@app.get("/test")
+# @app.get("/test")
+# def get_all():
+#     response = supabase.table("test_table").select("*").execute()
+#     return response.data
+
+@app.get("/sections")
 def get_all():
-    response = supabase.table("test_table").select("*").execute()
+    response = supabase.table("dodda").select("*").execute()
     return response.data
 
 
-@app.delete("/test/{id}")
-def delete(id: int):
-    response = supabase.table("test_table") \
-        .delete() \
-        .eq("id", id) \
-        .execute()
-    return {"msg": "deleted", "data": response.data}
+# @app.post("/test")
+# def create(data: Payload):
+#     response = supabase.table("test_table") \
+#         .insert({
+#             "id": data.id,
+#             "name": data.name
+#         }) \
+#         .execute()
+#     return {"msg": "created", "data": response.data}
 
-@app.put("/test/{id}")
-def update(id: int, data: Payload):
-    response = supabase.table("test_table") \
-        .update({
-            "id": data.id,
-            "name": data.name
+
+# @app.put("/test/{id}")
+# def update(id: int, data: Payload):
+#     response = supabase.table("test_table") \
+#         .update({
+#             "id": data.id,
+#             "name": data.name
+#         }) \
+#         .eq("id", id) \
+#         .execute()
+#     if not response.data:
+#         return {"msg": "not found", "data": []}
+#     return {"msg": "updated", "data": response.data}
+
+
+# @app.delete("/test/{id}")
+# def delete(id: int):
+#     response = supabase.table("test_table") \
+#         .delete() \
+#         .eq("id", id) \
+#         .execute()
+#     return {"msg": "deleted", "data": response.data}
+
+
+@app.post("/sections")
+def create_section(data: SectionCreatePayload):
+    response = supabase.table("sections") \
+        .insert({
+            "name": data.name,
+            "label": data.label,
+            "group_id": data.group_id,
+            "sort_order": data.sort_order,
+            "ispaid": data.ispaid,
+            "isflaggable": data.isflaggable
         }) \
-        .eq("id", id) \
         .execute()
-    if not response.data:
-        return {"msg": "not found", "data": []}
-    return {"msg": "updated", "data": response.data}
+    return {"msg": "section created", "data": response.data}
+
+
 
 
 if __name__ == "__main__":
